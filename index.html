@@ -68,6 +68,51 @@ async function track(){
 }
 async function login(){
   let r = await db.auth.signInWithPassword({email:$('email').value,password:$('pass').value});
+
+  async function addProduct(){
+  let r = await db.from('products').insert({name:$('pname').value,price:$('pprice').value});
+  alert(r.error ? r.error.message : 'Product added');
+  loadProducts();
+}
+async function addWaybill(){
+  let r = await db.from('waybills').insert({
+    tracking_no:$('tno').value,
+    receiver:$('receiver').value,
+    receiver_phone:$('rphone').value,
+    route:$('route').value,
+    amount:$('amount').value
+  });
+  alert(r.error ? r.error.message : 'Waybill added');
+  loadWaybills();
+}
+async function addOrder(){
+  let r = await db.from('orders').insert({
+    order_no:$('ono').value,
+    customer:$('customer').value,
+    phone:$('ophone').value,
+    items:$('items').value,
+    total:$('total').value
+  });
+  alert(r.error ? r.error.message : 'Order added');
+  loadOrders();
+}
+async function loadWaybills(){
+  let r = await db.from('waybills').select('*').order('id',{ascending:false});
+  if(r.error){ $('waybills').textContent = r.error.message; return; }
+  $('waybills').innerHTML = r.data.map(w =>
+    '<div class="row">'+w.tracking_no+' - '+w.receiver+' - <b>'+w.status+'</b>'+
+    ' <button class="del" onclick="updStatus('+w.id+')">Update Status</button>'+
+    ' <button class="del" onclick="del(\'waybills\','+w.id+')">Delete</button></div>'
+  ).join('') || 'No waybills yet';
+}
+async function loadOrders(){
+  let r = await db.from('orders').select('*').order('id',{ascending:false});
+  if(r.error){ $('orders').textContent = r.error.message; return; }
+  $('orders').innerHTML = r.data.map(o =>
+    '<div class="row">'+o.order_no+' - '+o.customer+' - NGN '+o.total+' - '+o.delivery_status+
+    ' <button class="del" onclick="del(\'orders\','+o.id+')">Delete</button></div>'
+  ).join('') || 'No orders yet';
+}
   $('msg').textContent = r.error ? r.error.message : 'Logged in';
   check();
 }
