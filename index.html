@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leedel</title>
+<style>
+body{font-family:Arial;margin:16px;background:#f6f6f6}
+.card{background:#fff;padding:16px;margin:12px 0;border-radius:10px}
+input,button{padding:11px;margin:4px 0;width:100%;box-sizing:border-box}
+button{background:#d90012;color:#fff;border:0;border-radius:6px}
+.row{border-bottom:1px solid #ddd;padding:8px 0}
+.del{background:#333;width:auto;padding:6px 10px}
+</style></head><body>
+<h2>Leedel</h2>
+
+<div class="card"><h3>Track Waybill</h3>
+<input id="code" placeholder="Tracking number or phone">
+<button onclick="track()">Track</button><div id="trackOut"></div></div>
+
+<div class="card"><h3>Product Prices</h3><div id="products">Loading...</div></div>
+
+<div class="card"><h3>Staff Login</h3>
+<input id="email" placeholder="Staff email">
+<input id="pass" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<button onclick="logout()">Logout</button><div id="msg"></div></div>
+
+<div class="card" id="staff" style="display:none"><h3>Staff Panel</h3>
+<h4>Add Product</h4>
+<input id="pname" placeholder="Product name">
+<input id="pprice" type="number" placeholder="Price">
+<button onclick="addProduct()">Add Product</button>
+
+<h4>Add Waybill</h4>
+<input id="tno" placeholder="Tracking number">
+<input id="receiver" placeholder="Receiver name">
+<input id="rphone" placeholder="Receiver phone">
+<input id="route" placeholder="Route e.g. Owerri to PH">
+<input id="amount" type="number" placeholder="Amount">
+<button onclick="addWaybill()">Add Waybill</button>
+<div id="waybills"></div>
+
+<h4>Add Order</h4>
+<input id="ono" placeholder="Order number">
+<input id="customer" placeholder="Customer name">
+<input id="ophone" placeholder="Customer
