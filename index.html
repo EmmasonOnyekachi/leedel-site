@@ -140,3 +140,33 @@ check();
 </script>
 </body>
 </html>
+<script>
+async function addProduct(){
+  let r = await db.from('products').insert({name:$('pname').value,price:$('pprice').value});
+  alert(r.error ? r.error.message : 'Product added');
+  loadProducts();
+}
+async function addWaybill(){
+  let r = await db.from('waybills').insert({
+    tracking_no:$('tno').value, receiver:$('receiver').value,
+    receiver_phone:$('rphone').value, route:$('route').value,
+    amount:$('amount').value
+  });
+  alert(r.error ? r.error.message : 'Waybill added');
+  loadWaybills();
+}
+async function loadWaybills(){
+  let r = await db.from('waybills').select('*').order('id',{ascending:false});
+  if(r.error){ $('waybills').textContent = r.error.message; return; }
+  $('waybills').innerHTML = r.data.map(w =>
+    '<div class="row">'+w.tracking_no+' - '+w.receiver+' - <b>'+w.status+'</b></div>'
+  ).join('') || 'No waybills yet';
+}
+async function loadOrders(){
+  let r = await db.from('orders').select('*').order('id',{ascending:false});
+  if(r.error){ $('orders').textContent = r.error.message; return; }
+  $('orders').innerHTML = r.data.map(o =>
+    '<div class="row">'+o.order_no+' - '+o.customer+' - NGN '+o.total+'</div>'
+  ).join('') || 'No orders yet';
+}
+</script>
