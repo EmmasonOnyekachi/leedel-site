@@ -122,3 +122,21 @@ async function check(){
   $('staff').style.display = r.data.session ? 'block' : 'none';
   if(r.data.session){ loadWaybills(); loadOrders(); }
 }
+async function updStatus(id){
+  let s = prompt('New status: Received, In Transit, Arrived, Delivered');
+  if(!s) return;
+  let r = await db.from('waybills').update({status:s}).eq('id',id);
+  alert(r.error ? r.error.message : 'Updated');
+  loadWaybills();
+}
+async function del(table,id){
+  if(!confirm('Delete this record?')) return;
+  let r = await db.from(table).delete().eq('id',id);
+  alert(r.error ? r.error.message : 'Deleted');
+  loadProducts(); loadWaybills(); loadOrders();
+}
+loadProducts();
+check();
+</script>
+</body>
+</html>
