@@ -53,13 +53,14 @@ const db = supabase.createClient(
 'https://yuadrddxesaqcugrcpje.supabase.co',
 'sb_publishable_dQ77l3kEroBveWJXlLD-1w_T4S5RemN');
 const $ = id => document.getElementById(id);
+let isStaff = false;
 
 async function loadProducts(){
   let r = await db.from('products').select('*').order('id',{ascending:false});
   if(r.error){ $('products').textContent = r.error.message; return; }
   $('products').innerHTML = r.data.map(p =>
     '<div class="row"><b>'+p.name+'</b> - NGN '+p.price+
-    ' <button class="del" onclick="del(\'products\','+p.id+')">Delete</button></div>'
+    (isStaff ? ' <button class="del" onclick="del(\'products\','+p.id+')">Delete</button>' : '')+'</div>'
   ).join('') || 'No products yet';
 }
 async function track(){
@@ -122,6 +123,8 @@ async function logout(){ await db.auth.signOut(); check(); }
 async function check(){
   let r = await db.auth.getSession();
   $('staff').style.display = r.data.session ? 'block' : 'none';
+  isStaff = !!r.data.session;
+  loadProducts();
   if(r.data.session){ loadWaybills(); loadOrders(); }
 }
 async function updStatus(id){
