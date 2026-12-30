@@ -42,3 +42,38 @@ button{background:#d90012;color:#fff;border:0;border-radius:6px}
 <input id="ono" placeholder="Order number">
 <input id="customer" placeholder="Customer name">
 <input id="ophone" placeholder="Customer
+
+<div id="orders"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const db = supabase.createClient(
+'https://yuadrddxesaqcugrcpje.supabase.co',
+'sb_publishable_dQ77l3kEroBveWJXlLD-1w_T4S5RemN');
+const $ = id => document.getElementById(id);
+
+async function loadProducts(){
+  let r = await db.from('products').select('*').order('id',{ascending:false});
+  if(r.error){ $('products').textContent = r.error.message; return; }
+  $('products').innerHTML = r.data.map(p =>
+    '<div class="row"><b>'+p.name+'</b> - NGN '+p.price+
+    ' <button class="del" onclick="del(\'products\','+p.id+')">Delete</button></div>'
+  ).join('') || 'No products yet';
+}
+async function track(){
+  let r = await db.rpc('track_waybill',{code:$('code').value.trim()});
+  if(r.error){ $('trackOut').textContent = r.error.message; return; }
+  $('trackOut').innerHTML = r.data.length ?
+    r.data.map(w=>'<div class="row">'+w.tracking_no+'<br>'+w.route+'<br><b>'+w.status+'</b></div>').join('')
+    : 'Not found';
+}
+async function login(){
+  let r = await db.auth.signInWithPassword({email:$('email').value,password:$('pass').value});
+  $('msg').textContent = r.error ? r.error.message : 'Logged in';
+  check();
+}
+async function logout(){ await db.auth.signOut(); check(); }
+async function check(){
+  let r = await db.auth.getSession();
+  $('staff').style.display = r.data.session ? 'block' : 'none';
+  if(r.data.session){ loadWaybills(); loadOrders(); }
+}
