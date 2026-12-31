@@ -1,16 +1,34 @@
 <!DOCTYPE html>
 <html><head><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Leedel</title>
+<title>Leedel Logistics</title>
 <style>
-body{font-family:Arial;margin:16px;background:#f6f6f6}
-.card{background:#fff;padding:16px;margin:12px 0;border-radius:10px}
+body{font-family:Arial;margin:0;background:#eef3ff;color:#222}
+header{background:#003da5;color:#fff;padding:24px 16px;text-align:center}
+header h1{margin:0;font-size:34px}
+header h1 span{color:#ffcc00}
+header p{margin:8px 0}
+.wa{display:inline-block;background:#ffcc00;color:#003da5;font-weight:bold;padding:12px 20px;border-radius:25px;text-decoration:none;margin-top:8px}
+main{max-width:800px;margin:auto;padding:12px}
+.card{background:#fff;padding:16px;margin:12px 0;border-radius:12px;box-shadow:0 2px 8px #0002}
+.card h3{color:#003da5;margin-top:0}
 input,button{padding:11px;margin:4px 0;width:100%;box-sizing:border-box}
-button{background:#d90012;color:#fff;border:0;border-radius:6px}
-.row{border-bottom:1px solid #ddd;padding:8px 0}
+button{background:#003da5;color:#fff;border:0;border-radius:6px;font-weight:bold}
+.row{border-bottom:1px solid #ddd;padding:10px 0}
 .del{background:#333;width:auto;padding:6px 10px}
+.product{display:flex;gap:12px;align-items:center;border-bottom:1px solid #ddd;padding:10px 0}
+.product img{width:80px;height:80px;object-fit:cover;border-radius:8px;background:#ddd}
+.price{color:#003da5;font-weight:bold;font-size:18px}
+footer{text-align:center;padding:20px;color:#555}
 </style></head><body>
-<h2>Leedel</h2>
 
+<header>
+<h1>LEE<span>DEL</span></h1>
+<p>We receive items from all parts of Nigeria.</p>
+<p><b>Collection Point:</b> 135 Mbaise Road by Tetlow Road, Owerri</p>
+<a class="wa" href="https://wa.me/2348103623173" target="_blank">Chat on WhatsApp</a>
+</header>
+
+<main>
 <div class="card"><h3>Track Waybill</h3>
 <input id="code" placeholder="Tracking number or phone">
 <button onclick="track()">Track</button><div id="trackOut"></div></div>
@@ -27,13 +45,15 @@ button{background:#d90012;color:#fff;border:0;border-radius:6px}
 <h4>Add Product</h4>
 <input id="pname" placeholder="Product name">
 <input id="pprice" type="number" placeholder="Price">
+<label>Product picture</label>
+<input id="pimage" type="file" accept="image/*">
 <button onclick="addProduct()">Add Product</button>
 
 <h4>Add Waybill</h4>
 <input id="tno" placeholder="Tracking number">
 <input id="receiver" placeholder="Receiver name">
 <input id="rphone" placeholder="Receiver phone">
-<input id="route" placeholder="Route e.g. Owerri to PH">
+<input id="route" placeholder="From e.g. Lagos to Owerri">
 <input id="amount" type="number" placeholder="Amount">
 <button onclick="addWaybill()">Add Waybill</button>
 <div id="waybills"></div>
@@ -46,102 +66,13 @@ button{background:#d90012;color:#fff;border:0;border-radius:6px}
 <input id="total" type="number" placeholder="Total">
 <button onclick="addOrder()">Add Order</button>
 <div id="orders"></div></div>
+</main>
+
+<footer>Leedel - Nationwide Receiving, Owerri Collection<br>
+135 Mbaise Road by Tetlow Road, Owerri<br>+234 810 362 3173</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const db = supabase.createClient(
 'https://yuadrddxesaqcugrcpje.supabase.co',
-'sb_publishable_dQ77l3kEroBveWJXlLD-1w_T4S5RemN');
-const $ = id => document.getElementById(id);
-let isStaff = false;
-
-async function loadProducts(){
-  let r = await db.from('products').select('*').order('id',{ascending:false});
-  if(r.error){ $('products').textContent = r.error.message; return; }
-  $('products').innerHTML = r.data.map(p =>
-    '<div class="row"><b>'+p.name+'</b> - NGN '+p.price+
-    (isStaff ? ' <button class="del" onclick="del(\'products\','+p.id+')">Delete</button>' : '')+'</div>'
-  ).join('') || 'No products yet';
-}
-async function track(){
-  let r = await db.rpc('track_waybill',{code:$('code').value.trim()});
-  if(r.error){ $('trackOut').textContent = r.error.message; return; }
-  $('trackOut').innerHTML = r.data.length ?
-    r.data.map(w=>'<div class="row">'+w.tracking_no+'<br>'+w.route+'<br><b>'+w.status+'</b></div>').join('')
-    : 'Not found';
-}
-async function login(){
-  let r = await db.auth.signInWithPassword({email:$('email').value,password:$('pass').value});
-  $('msg').textContent = r.error ? r.error.message : 'Logged in';
-  check();
-}
-async function addProduct(){
-  let r = await db.from('products').insert({name:$('pname').value,price:$('pprice').value});
-  alert(r.error ? r.error.message : 'Product added');
-  loadProducts();
-}
-async function addWaybill(){
-  let r = await db.from('waybills').insert({
-    tracking_no:$('tno').value,
-    receiver:$('receiver').value,
-    receiver_phone:$('rphone').value,
-    route:$('route').value,
-    amount:$('amount').value
-  });
-  alert(r.error ? r.error.message : 'Waybill added');
-  loadWaybills();
-}
-async function addOrder(){
-  let r = await db.from('orders').insert({
-    order_no:$('ono').value,
-    customer:$('customer').value,
-    phone:$('ophone').value,
-    items:$('items').value,
-    total:$('total').value
-  });
-  alert(r.error ? r.error.message : 'Order added');
-  loadOrders();
-}
-async function loadWaybills(){
-  let r = await db.from('waybills').select('*').order('id',{ascending:false});
-  if(r.error){ $('waybills').textContent = r.error.message; return; }
-  $('waybills').innerHTML = r.data.map(w =>
-    '<div class="row">'+w.tracking_no+' - '+w.receiver+' - <b>'+w.status+'</b>'+
-    ' <button class="del" onclick="updStatus('+w.id+')">Update Status</button>'+
-    ' <button class="del" onclick="del(\'waybills\','+w.id+')">Delete</button></div>'
-  ).join('') || 'No waybills yet';
-}
-async function loadOrders(){
-  let r = await db.from('orders').select('*').order('id',{ascending:false});
-  if(r.error){ $('orders').textContent = r.error.message; return; }
-  $('orders').innerHTML = r.data.map(o =>
-    '<div class="row">'+o.order_no+' - '+o.customer+' - NGN '+o.total+' - '+o.delivery_status+
-    ' <button class="del" onclick="del(\'orders\','+o.id+')">Delete</button></div>'
-  ).join('') || 'No orders yet';
-}
-async function logout(){ await db.auth.signOut(); check(); }
-async function check(){
-  let r = await db.auth.getSession();
-  $('staff').style.display = r.data.session ? 'block' : 'none';
-  isStaff = !!r.data.session;
-  loadProducts();
-  if(r.data.session){ loadWaybills(); loadOrders(); }
-}
-async function updStatus(id){
-  let s = prompt('New status: Received, In Transit, Arrived, Delivered');
-  if(!s) return;
-  let r = await db.from('waybills').update({status:s}).eq('id',id);
-  alert(r.error ? r.error.message : 'Updated');
-  loadWaybills();
-}
-async function del(table,id){
-  if(!confirm('Delete this record?')) return;
-  let r = await db.from(table).delete().eq('id',id);
-  alert(r.error ? r.error.message : 'Deleted');
-  loadProducts(); loadWaybills(); loadOrders();
-}
-loadProducts();
-check();
-</script>
-</body>
-</html>
+'sb_publishable_dQ77l3kEroBveWJXlLD-1w_T4S5Rem
